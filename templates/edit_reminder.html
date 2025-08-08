@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Reminder{% endblock %}
+
+{% block content %}
+<div class="edit-reminder-page">
+    <h2>Edit Reminder</h2>
+    
+    <form action="{{ url_for('edit_reminder', reminder_id=reminder.id) }}" method="post" class="reminder-form">
+        <div class="form-group">
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" value="{{ reminder.title }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="date">Date:</label>
+            <input type="date" id="date" name="date" value="{{ reminder.date }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="time">Time:</label>
+            <input type="time" id="time" name="time" value="{{ reminder.time }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="status">Status:</label>
+            <select id="status" name="status">
+                <option value="not_started" {% if reminder.status == 'not_started' %}selected{% endif %}>Not Started</option>
+                <option value="pending" {% if reminder.status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="done" {% if reminder.status == 'done' %}selected{% endif %}>Done</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="recurring">Recurring:</label>
+            <select id="recurring" name="recurring">
+                <option value="none" {% if reminder.recurring == 'none' %}selected{% endif %}>None</option>
+                <option value="daily" {% if reminder.recurring == 'daily' %}selected{% endif %}>Daily</option>
+                <option value="weekly" {% if reminder.recurring == 'weekly' %}selected{% endif %}>Weekly</option>
+                <option value="monthly" {% if reminder.recurring == 'monthly' %}selected{% endif %}>Monthly</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" rows="3">{{ reminder.description }}</textarea>
+        </div>
+        
+        <div class="form-buttons">
+            <button type="submit" class="button save-button">Save Changes</button>
+            <a href="{{ url_for('calendar') }}" class="button cancel-button">Cancel</a>
+            <a href="{{ url_for('delete_reminder', reminder_id=reminder.id) }}" class="button delete-button" onclick="return confirm('Are you sure you want to delete this reminder?')">Delete</a>
+        </div>
+    </form>
+    
+    <div class="back-button-container">
+        <a href="{{ url_for('calendar') }}" class="button back-button">Back to Calendar</a>
+    </div>
+</div>
+{% endblock %}

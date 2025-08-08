@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Health Record{% endblock %}
+
+{% block content %}
+<div class="health-record-form-page">
+    <h2>Edit Health Record</h2>
+    
+    <form action="{{ url_for('edit_health_record', record_id=record.id) }}" method="post" class="health-record-form">
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" value="{{ record.name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="breed">Breed:</label>
+            <input type="text" id="breed" name="breed" value="{{ record.breed }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="weight">Weight:</label>
+            <input type="text" id="weight" name="weight" value="{{ record.weight }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="age">Age:</label>
+            <input type="number" id="age" name="age" min="0" step="0.1" value="{{ record.age }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="medical_notes">Medical Notes:</label>
+            <textarea id="medical_notes" name="medical_notes" rows="4">{{ record.medical_notes }}</textarea>
+        </div>
+        
+        <div class="form-buttons">
+            <button type="submit" class="button save-button">Save Changes</button>
+            <button type="button" id="revertBtn" class="button revert-button">Revert to Original</button>
+            <a href="{{ url_for('view_health_record', record_id=record.id) }}" class="button cancel-button">Cancel</a>
+        </div>
+    </form>
+    
+    <div class="back-button-container">
+        <a href="{{ url_for('health_records') }}" class="button back-button">Back to Health Records</a>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const originalData = {
+            name: "{{ record.name }}",
+            breed: "{{ record.breed }}",
+            weight: "{{ record.weight }}",
+            age: "{{ record.age }}",
+            medical_notes: "{{ record.medical_notes|replace('\n', '\\n') }}"
+        };
+        
+        const revertBtn = document.getElementById('revertBtn');
+        
+        revertBtn.addEventListener('click', function() {
+            if (confirm('Would you like to revert to original record?')) {
+                document.getElementById('name').value = originalData.name;
+                document.getElementById('breed').value = originalData.breed;
+                document.getElementById('weight').value = originalData.weight;
+                document.getElementById('age').value = originalData.age;
+                document.getElementById('medical_notes').value = originalData.medical_notes.replace(/\\n/g, '\n');
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

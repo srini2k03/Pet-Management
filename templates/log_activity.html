@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Log Activity{% endblock %}
+
+{% block content %}
+<div class="log-activity-page">
+    <h2>Log New Activity</h2>
+    
+    <form action="{{ url_for('log_activity') }}" method="post" class="activity-form">
+        <div class="form-group">
+            <label for="activity_name">Activity Name:</label>
+            <input type="text" id="activity_name" name="activity_name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="date">Date:</label>
+            <input type="date" id="date" name="date" value="{{ today_date }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="start_time">Start Time:</label>
+            <input type="time" id="start_time" name="start_time" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="end_time">End Time:</label>
+            <input type="time" id="end_time" name="end_time" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="notes">Notes:</label>
+            <textarea id="notes" name="notes" rows="3"></textarea>
+        </div>
+        
+        <div class="form-buttons">
+            <button type="submit" class="button save-button">Save Activity</button>
+            <a href="{{ url_for('activities') }}" class="button cancel-button">Cancel</a>
+        </div>
+    </form>
+    
+    <div class="back-button-container">
+        <a href="{{ url_for('activities') }}" class="button back-button">Back to Activities</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set today's date as default
+        const today = new Date();
+        const dateInput = document.getElementById('date');
+        dateInput.value = today.toISOString().split('T')[0];
+        
+        // Validate that end time is after start time
+        const form = document.querySelector('.activity-form');
+        const startTimeInput = document.getElementById('start_time');
+        const endTimeInput = document.getElementById('end_time');
+        
+        form.addEventListener('submit', function(event) {
+            const startTime = startTimeInput.value;
+            const endTime = endTimeInput.value;
+            
+            if (startTime >= endTime) {
+                event.preventDefault();
+                alert('End time must be after start time');
+            }
+        });
+    });
+</script>
+{% endblock %}

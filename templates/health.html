@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Health Records{% endblock %}
+
+{% block content %}
+<div class="health-records-page">
+    <h2>Health Records</h2>
+    
+    <div class="health-options">
+        <a href="{{ url_for('new_health_record') }}" class="oval-button">
+            <i class="fas fa-plus-circle"></i>
+            <span>Create New Record</span>
+        </a>
+    </div>
+    
+    <div class="records-list">
+        <h3>Previous Records</h3>
+        
+        {% if records %}
+            <div class="records-container">
+                {% for record in records|sort(attribute='date', reverse=true) %}
+                    <div class="record-item">
+                        <div class="record-date">{{ record.date }}</div>
+                        <div class="record-info">
+                            <div class="record-name">{{ record.name }}</div>
+                            <div class="record-details">
+                                <span>Weight: {{ record.weight }}</span>
+                                <span>Age: {{ record.age }}</span>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('view_health_record', record_id=record.id) }}" class="button view-button">View</a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-records">No health records found. Create your first record!</p>
+        {% endif %}
+    </div>
+    
+    <div class="back-button-container">
+        <a href="{{ url_for('index') }}" class="button back-button">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

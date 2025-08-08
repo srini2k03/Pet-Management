@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="welcome-section">
+        <h2>Welcome Back {{ pet_info.owner }}</h2>
+        <div class="weather-widget">
+            <div class="weather-icon">
+                <i class="fas {% if weather.weather[0].main == 'Clear' %}fa-sun{% elif weather.weather[0].main == 'Clouds' %}fa-cloud{% elif weather.weather[0].main == 'Rain' %}fa-cloud-rain{% elif weather.weather[0].main == 'Snow' %}fa-snowflake{% else %}fa-cloud{% endif %}"></i>
+            </div>
+            <div class="weather-info">
+                <p>{{ weather.main.temp }}°C</p>
+                <p>{{ weather.weather[0].description }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-sections">
+        <div class="section-buttons">
+            <a href="{{ url_for('calendar') }}" class="oval-button">
+                <i class="fas fa-calendar-alt"></i>
+                <span>{{ pet_info.name }}'s Schedule</span>
+            </a>
+            <a href="{{ url_for('calendar') }}" class="oval-button">
+                <i class="fas fa-calendar-day"></i>
+                <span>Calendar</span>
+            </a>
+            <a href="{{ url_for('activities') }}" class="oval-button">
+                <i class="fas fa-running"></i>
+                <span>Log Activities</span>
+            </a>
+            <a href="{{ url_for('health_records') }}" class="oval-button">
+                <i class="fas fa-heartbeat"></i>
+                <span>Health Record</span>
+            </a>
+        </div>
+
+        <div class="upcoming-events">
+            <h3>Upcoming Events</h3>
+            <div class="events-list">
+                {% set found_events = false %}
+                {% for reminder in categorized_reminders.pending + categorized_reminders.not_started %}
+                    {% set found_events = true %}
+                    <div class="event-item">
+                        <div class="event-title">{{ reminder.title }}</div>
+                        <div class="event-time">{{ reminder.date }} at {{ reminder.time }}</div>
+                        <div class="event-description">{{ reminder.description }}</div>
+                    </div>
+                {% endfor %}
+                {% if not found_events %}
+                    <p>No upcoming events</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="activity-status">
+            <h3>Activities Status</h3>
+            <div class="status-boxes">
+                <div class="status-box done">
+                    <h4>Done</h4>
+                    <div class="status-items">
+                        {% if categorized_reminders.done %}
+                            {% for reminder in categorized_reminders.done %}
+                                <div class="status-item">{{ reminder.title }}</div>
+                            {% endfor %}
+                        {% else %}
+                            <p>No completed activities</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="status-box pending">
+                    <h4>Pending</h4>
+                    <div class="status-items">
+                        {% if categorized_reminders.pending %}
+                            {% for reminder in categorized_reminders.pending %}
+                                <div class="status-item">{{ reminder.title }}</div>
+                            {% endfor %}
+                        {% else %}
+                            <p>No pending activities</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="status-box not-started">
+                    <h4>Not Started</h4>
+                    <div class="status-items">
+                        {% if categorized_reminders.not_started %}
+                            {% for reminder in categorized_reminders.not_started %}
+                                <div class="status-item">{{ reminder.title }}</div>
+                            {% endfor %}
+                        {% else %}
+                            <p>No activities to start</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Weather-based rescheduling functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const weatherCondition = '{{ weather.weather[0].main }}';
+        const weatherTemp = {{ weather.main.temp }};
+        
+        // Check if weather is bad for outdoor activities
+        if (weatherCondition === 'Rain' || weatherCondition === 'Snow' || weatherTemp < 5) {
+            // Show weather alert for outdoor activities
+            const outdoorActivities = document.querySelectorAll('.status-item[data-outdoor="true"]');
+            outdoorActivities.forEach(activity => {
+                activity.classList.add('weather-alert');
+                activity.setAttribute('title', 'Consider rescheduling due to weather');
+            });
+        }
+    });
+</script>
+{% endblock %}

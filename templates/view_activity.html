@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}View Activity{% endblock %}
+
+{% block content %}
+<div class="view-activity-page">
+    <h2>Activity Details</h2>
+    
+    <div class="activity-details">
+        <div class="activity-header">
+            <h3>{{ activity.activity_name }}</h3>
+            <div class="activity-date">{{ activity.date }}</div>
+        </div>
+        
+        <div class="activity-info-grid">
+            <div class="info-item">
+                <div class="info-label">Start Time:</div>
+                <div class="info-value">{{ activity.start_time }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">End Time:</div>
+                <div class="info-value">{{ activity.end_time }}</div>
+            </div>
+            
+            <div class="info-item full-width">
+                <div class="info-label">Notes:</div>
+                <div class="info-value">{{ activity.notes or 'No notes' }}</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="back-button-container">
+        <a href="{{ url_for('activities') }}" class="button back-button">Back to Activities</a>
+    </div>
+</div>
+{% endblock %}

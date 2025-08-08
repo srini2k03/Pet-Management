@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Activities{% endblock %}
+
+{% block content %}
+<div class="activities-page">
+    <h2>Activities</h2>
+    
+    <div class="activities-options">
+        <a href="{{ url_for('log_activity') }}" class="oval-button">
+            <i class="fas fa-plus-circle"></i>
+            <span>Log New Activity</span>
+        </a>
+        
+        <div class="exercise-goal-section">
+            <h3>Exercise Goal</h3>
+            <div class="goal-display">
+                <div class="current-goal">{{ exercise_goal.goal_minutes }} minutes per day</div>
+                <button id="editGoalBtn" class="button">Edit Goal</button>
+            </div>
+            
+            <div id="goalForm" class="goal-form" style="display: none;">
+                <form action="{{ url_for('set_exercise_goal') }}" method="post">
+                    <div class="form-group">
+                        <label for="goal_minutes">Minutes per day:</label>
+                        <input type="number" id="goal_minutes" name="goal_minutes" value="{{ exercise_goal.goal_minutes }}" min="1" required>
+                    </div>
+                    <button type="submit" class="button save-button">Save Goal</button>
+                    <button type="button" id="cancelGoalBtn" class="button cancel-button">Cancel</button>
+                </form>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">Today's Progress: {{ today_minutes }} / {{ exercise_goal.goal_minutes }} minutes</div>
+                <div class="progress-bar">
+                    <div class="progress" style="width: {{ (today_minutes / exercise_goal.goal_minutes * 100) if exercise_goal.goal_minutes > 0 else 0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="activities-list">
+        <h3>Previous Activities</h3>
+        
+        {% if activities %}
+            <div class="activities-container">
+                {% for activity in activities|sort(attribute='date', reverse=true) %}
+                    <div class="activity-item">
+                        <div class="activity-header">
+                            <div class="activity-name">{{ activity.activity_name }}</div>
+                            <div class="activity-date">{{ activity.date }}</div>
+                        </div>
+                        <div class="activity-time">{{ activity.start_time }} - {{ activity.end_time }}</div>
+                        <a href="{{ url_for('view_activity', activity_id=activity.id) }}" class="button view-button">View</a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-activities">No activities logged yet. Start by logging your first activity!</p>
+        {% endif %}
+    </div>
+    
+    <div class="back-button-container">
+        <a href="{{ url_for('index') }}" class="button back-button">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const editGoalBtn = document.getElementById('editGoalBtn');
+        const goalForm = document.getElementById('goalForm');
+        const cancelGoalBtn = document.getElementById('cancelGoalBtn');
+        
+        editGoalBtn.addEventListener('click', function() {
+            goalForm.style.display = 'block';
+            editGoalBtn.style.display = 'none';
+        });
+        
+        cancelGoalBtn.addEventListener('click', function() {
+            goalForm.style.display = 'none';
+            editGoalBtn.style.display = 'inline-block';
+        });
+    });
+</script>
+{% endblock %}
